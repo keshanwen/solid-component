@@ -74,13 +74,13 @@ export type CalendarProps = {
         onChange?: undefined;
       }
     | {
-        selectionMode: "single";
+        selectionMode?: "single";
         value?: Date | null;
         defaultValue?: Date | null;
         onChange?: (val: Date | null) => void;
       }
     | {
-        selectionMode: "range";
+        selectionMode?: "range";
         value?: [Date, Date] | null;
         defaultValue?: [Date, Date] | null;
         onChange?: (val: [Date, Date] | null) => void;
@@ -89,6 +89,7 @@ export type CalendarProps = {
 
 // 定义默认属性
 const defaultProps = {
+  selectionMode:"single",
   weekStartsOn: "Sunday", // 一周从周日开始
   defaultValue: null, // 默认值为空
   allowClear: false, // 允许清除选择

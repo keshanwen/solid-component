@@ -29,8 +29,8 @@ return (
    <button onclick={() => handleButton(2)}>22222</button>
  
 
-  <Calendar selectionMode='single'
-           value={value()}
+  <Calendar
+          value={value()}
           onChange={val => {
             setValue(val)
             console.log(dayjs(val).format('YYYY-MM-DD'),'hello wrold')
