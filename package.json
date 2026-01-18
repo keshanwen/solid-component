@@ -9,6 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "clsx": "^2.1.1",
     "dayjs": "^1.11.19",
     "solid-js": "^1.9.10"
   },

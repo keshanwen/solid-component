@@ -1,6 +1,4 @@
-import React, { FC } from 'react'
-
-export const ArrowLeft: FC = () => {
+export const ArrowLeft = () => {
   return (
     <svg height='1em' viewBox='0 0 44 44'>
       <g stroke='none' strokeWidth='1' fill='none' fillRule='evenodd'>
