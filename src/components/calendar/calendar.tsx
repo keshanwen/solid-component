@@ -35,6 +35,7 @@ export type CalendarRef = {
 
 // 定义日历组件的属性类型
 export type CalendarProps = {
+  isArSA?: boolean; // 是否使用阿拉伯语（阿拉伯语是 ISO 8601 语言）
   // 上一个月按钮的自定义节点
   prevMonthButton?: JSX.Element ;
   // 上一年按钮的自定义节点
@@ -341,13 +342,31 @@ export const Calendar = function (p: CalendarProps) {
           </div>
         </div>
       );
-
       // 添加单元格到数组
       cells.push(originalCell);
       // 移动到下一天
       iterator = iterator.add(1, "day");
     }
-    return cells;
+
+    function reverseGroups(arr:JSX.Element[], groupSize = 7) {
+        const result = [];
+        
+        for (let i = 0; i < arr.length; i += groupSize) {
+          // 取出每组的元素
+          const group = arr.slice(i, i + groupSize);
+          // 反转这一组
+          result.push(...group.reverse());
+        }
+        
+        return result;
+      }
+          
+    if (props.isArSA) { // 如果是阿拉伯语，则将星期标记顺序反转
+      return reverseGroups(cells);
+    } else {
+      return cells;
+    }
+   
   }
 
   // 构建日历主体部分
