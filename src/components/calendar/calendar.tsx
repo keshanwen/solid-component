@@ -4,7 +4,7 @@ import dayjs from "dayjs";
 import type { Dayjs } from "dayjs";
 // 导入 isoWeek 插件，用于处理 ISO 8601 标准的周
 import isoWeek from "dayjs/plugin/isoWeek";
-import { createSignal, For  } from "solid-js";
+import { createSignal, For, createEffect  } from "solid-js";
 import type { JSX } from 'solid-js'
 // 导入消息替换工具
 import { replaceMessage } from "./utils/replace-message";
@@ -91,7 +91,7 @@ export type CalendarProps = {
 const defaultProps = {
   weekStartsOn: "Sunday", // 一周从周日开始
   defaultValue: null, // 默认值为空
-  allowClear: true, // 允许清除选择
+  allowClear: false, // 允许清除选择
   prevMonthButton: <ArrowLeft />, // 上一月按钮
   prevYearButton: <ArrowLeftDouble />, // 上一年按钮
   nextMonthButton: <ArrowLeft />, // 下一月按钮
@@ -109,7 +109,10 @@ const defaultCalendarConfig = {
   yearAndMonth: "${year}年${month}月",
 };
 
-// 使用 forwardRef 包装日历组件，使其可以接收 ref
+/*
+  该日历组件在 https://mobile.ant.design/zh/components/calendar/calendar/ 基础上进行修改。
+  前期先始化，后续再完善。接口保持与antd 一致。
+*/ 
 export const Calendar = function (p: CalendarProps) {
   // 获取当前日期
   const today = dayjs();
@@ -135,12 +138,17 @@ export const Calendar = function (p: CalendarProps) {
       if (props.selectionMode === "single") {
         // 单选模式下触发 onChange
         props.onChange?.(v ? v[0] : null);
-      } else if (props.selectionMode === "range") {
-        // 范围选择模式下触发 onChange
-        props.onChange?.(v);
-      }
+      } 
     },
   });
+
+  createEffect( () => {
+    /*
+      注意 solid 与 react 渲染的区别。所以人为收集依赖，当依赖变化执行逻辑
+    */ 
+    setDateRange([p.value,p.value])
+    setCurrent(dayjs(dateRange() ? dateRange()![0] : today).date(1))
+  })
 
   // 管理当前显示的月份，初始化为日期范围的第一个日期或今天
   const [current, setCurrent] = createSignal<Dayjs>(dayjs(dateRange() ? dateRange()![0] : today).date(1));
@@ -283,7 +291,6 @@ export const Calendar = function (p: CalendarProps) {
       // 创建原始单元格
       const originalCell = (
         <div
-          key={d.valueOf()}
           class={clsx(
             `${classPrefix}-cell`,
             !inThisMonth && `${classPrefix}-cell-disabled`,
@@ -351,16 +358,11 @@ export const Calendar = function (p: CalendarProps) {
       <For each={markItems}>
         {(item, index) =>
           // 每个元素的渲染逻辑
-          <div key={index} class={`${classPrefix}-mark-cell`}>
+          <div class={`${classPrefix}-mark-cell`}>
             {item}
           </div>
         }
       </For>
-      {/* {markItems.map((item, index) => (
-        <div key={index} class={`${classPrefix}-mark-cell`}>
-          {item}
-        </div>
-      ))} */}
     </div>
   );
   return (
